@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "OpenDesign 网关网络修复",
+    "description": "探测 amr-link.open-design.ai 的 Cloudflare 边缘 IP，并通过托管的 Windows hosts 块把域名固定到最健康的节点；写入系统 hosts 需要以管理员权限运行 DSH。",
+    "detail": "docs/DETAIL.md"
+  }
+}

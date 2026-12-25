@@ -1,0 +1,52 @@
+{
+  "name": "dsh-opendesign-netfix",
+  "version": "1.0.0",
+  "description": "Pins amr-link.open-design.ai to a healthy Cloudflare edge IP through a managed Windows hosts block.",
+  "type": "module",
+  "license": "MIT",
+  "author": "dikt-dev",
+  "homepage": "https://github.com/dikt-dev/dsh-opendesign-netfix#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dikt-dev/dsh-opendesign-netfix.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dikt-dev/dsh-opendesign-netfix/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "opendesign",
+    "hosts",
+    "network"
+  ],
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "docs",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "package.json"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

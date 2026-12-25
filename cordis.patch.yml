@@ -1,0 +1,10 @@
+# dsh-opendesign-netfix — pins the OpenDesign model gateway to a healthy edge IP.
+- insert:
+    - id: opendesign-netfix
+      name: dsh-opendesign-netfix
+      config:
+        preferredIp: ""
+        refreshMinutes: 30
+        probeTimeoutMs: 5000
+        dryRun: false
+        restoreOnDisable: true
