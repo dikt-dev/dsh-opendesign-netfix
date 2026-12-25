@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "OpenDesign gateway netfix",
-    "description": "Probes the Cloudflare edge addresses of amr-link.open-design.ai and pins the domain to the healthiest one through a managed Windows hosts block. Writing the system hosts file needs an elevated DSH process.",
+    "description": "DeepSeek Harness (DSH) Host plugin for Windows and Linux: probes the Cloudflare edge addresses of amr-link.open-design.ai and pins the domain to the healthiest one through a managed hosts block. On Windows the DSH process must be elevated; on Linux it needs write access to /etc/hosts (run as root or use the bundled sudo helper CLI).",
     "detail": "docs/DETAIL.en.md"
   }
 }
