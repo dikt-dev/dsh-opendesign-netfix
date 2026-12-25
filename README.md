@@ -1,8 +1,8 @@
 # dsh-opendesign-netfix
 
-> **DeepSeek Harness (DSH) 插件** · Host-only · 支持 Windows 10/11 与 Linux · MIT
+> **DeepSeek Harness (DSH) 插件** · Host + Web 设置页 · 支持 Windows 10/11 与 Linux · MIT
 
-DeepSeek Harness (DSH) Host 插件：自动探测 `amr-link.open-design.ai` 的 Cloudflare 边缘 IP，把域名固定到当前网络下最健康的节点，减少 OpenDesign 模型请求的 `TIMEOUT` / `ECONNRESET` 重试。
+DeepSeek Harness (DSH) 插件：自动探测 `amr-link.open-design.ai` 的 Cloudflare 边缘节点，在设置页展示每个节点的可用性与耗时，让你选择首选节点；插件负责把域名固定到该节点，减少 OpenDesign 模型请求的 `TIMEOUT` / `ECONNRESET` 重试。
 
 ## 在线安装（GitHub）
 
@@ -10,43 +10,53 @@ DeepSeek Harness (DSH) Host 插件：自动探测 `amr-link.open-design.ai` 的 
 
 - HTTPS（首选）：`https://github.com/dikt-dev/dsh-opendesign-netfix`
 - SSH（HTTPS 超时或失败时使用）：`git+ssh://git@github.com/dikt-dev/dsh-opendesign-netfix.git`
-- 固定到 v1.1.1：`https://github.com/dikt-dev/dsh-opendesign-netfix#v1.1.1`
+- 固定到 v1.2.0：`https://github.com/dikt-dev/dsh-opendesign-netfix#v1.2.0`
 
 说明：
 - “安装源”下拉框（如“中国大陆镜像源”）只作用于 npm 包名；GitHub 地址直接走 GitHub 下载。若安装报网络错误或超时，可重试，或改用 SSH 地址（必须以 `git+ssh://` 开头；pnpm 不接受 `git@github.com:...` 的 scp 简写，且需先把该电脑的 SSH 公钥添加到 GitHub 账号）。也可以使用 GitHub 简写 `github:dikt-dev/dsh-opendesign-netfix`。
-- 也可以下载本仓库（或 Releases 里的 tgz 解压后的目录）后在 **Plugins → Add plugin** 选择本地插件目录。
+- 也可以下载本仓库或 Releases 里的 tgz 后在 **Plugins → Add plugin** 选择本地插件/压缩包。安装后重载页面，让新的设置页生效。
 
 ## 安装前提
-- **Windows 10/11** 或 **Linux**；DeepSeek Harness `0.3.0-rc.4` 及以上同系列（`engines.dsh: ^0.3.0-rc.4`，覆盖 `0.3.0-rc.4`、`0.3.0-rc.5`、`0.3.0` 与 0.3.x；其它大版本若被拒绝，请按实际版本调整）。
-- 写入系统 hosts 需要权限：Windows 上需以管理员身份运行 DSH；Linux 上需能写入 `/etc/hosts`（root 或等效权限）。无权限时插件只告警不崩溃，并给出可执行的手动/提权命令。
-- 插件是 Host-only，纯 JavaScript、无第三方依赖、无需构建。
+- **Windows 10/11** 或 **Linux**；DeepSeek Harness `0.3.0-rc.4` 及以上同系列（`engines.dsh: ^0.3.0-rc.4`）。
+- 写入系统 hosts 需要权限：Windows 上需以管理员身份运行 DSH；Linux 上需能写入 `/etc/hosts`（root 或等效权限）。无权限时插件不崩溃：设置页会展示节点与耗时，并显示**插件目录**和可一键复制的 `sudo` 命令。
+- 纯 JavaScript Host + Client 插件，无第三方依赖、无需构建。
+
+## 节点选择页面：设置 → OpenDesign 网络
+
+安装/更新插件后刷新 DSH 页面，打开 **Settings（设置）→ OpenDesign 网络**：
+
+- 页面自动展示当前域名解析出的候选节点（DNS A 记录、配置首选、已保存选择与当前固定 IP），每行显示：可用/不可用、HTTPS 探测耗时（ms）、HTTP 状态；并标出“最快”“首选”“当前固定”。探测由 DSH Host 在本机执行，在页面点“重新探测”会立即复测。
+- 点击任一可用节点的单选框即把它保存为首选，并立即尝试写入 hosts；点击“清除我的选择”回到自动模式（或配置文件里的 `preferredIp`）。
+- 首选节点健康时始终优先使用它（即使不是最快）；它不可用时临时回退到最快的健康节点，页面给出提示，恢复后自动切回你的选择。
+- 若 DSH 没有写 hosts 权限，页面顶部显示提示卡：**插件目录**、`cli.js` 路径、`hosts` 路径、选择状态文件路径，以及可直接复制的 `apply` / `remove` 命令（Linux 带 `sudo`）。本次选择仍会保存，执行命令后点“刷新状态”即可看到生效结果。
+- 有写权限时，页面底部“插件目录与命令行”折叠区也能查看并复制这些路径与命令。
+
+用户选择保存在 `$DSH_HOME/opendesign-netfix/selection.json`（未设置 `DSH_HOME` 时为 `~/.dsh/opendesign-netfix/selection.json`）。优先级：**页面选择 > 配置 `preferredIp` > 自动最快**。
 
 ## Linux 使用说明
 
-- 若 DSH 进程有权限写 `/etc/hosts`（例如以 root 运行），插件会自动完成探测、写入托管块、周期复测与卸载清理，和 Windows 上一样。
-- 若 DSH 以普通用户运行，插件会在日志里给出告警与提权助手路径。复制日志里的命令执行即可（只需一次 sudo）：
+- 若 DSH 有权限写 `/etc/hosts`（例如以 root 运行），插件全自动完成探测、写入、周期复测与卸载清理。
+- 若 DSH 以普通用户运行：在设置页选好节点后，复制页面提示卡里的命令到终端执行（只需一次 sudo），例如：
 
   ```bash
-  # 探测并写入 /etc/hosts 托管块（需要 root）
-  sudo node "<插件目录>/lib/cli.js" apply
-  # 只查看当前托管块
-  node "<插件目录>/lib/cli.js" status
+  sudo node '<插件目录>/lib/cli.js' apply --selection-file '<选择状态文件路径>'
+  # 只查看当前固定与保存的选择
+  node '<插件目录>/lib/cli.js' status --selection-file '<选择状态文件路径>'
   # 只探测各候选 IP，不改 hosts
-  node "<插件目录>/lib/cli.js" probe
+  node '<插件目录>/lib/cli.js' probe --selection-file '<选择状态文件路径>'
   # 移除托管块（需要 root）
-  sudo node "<插件目录>/lib/cli.js" remove
+  sudo node '<插件目录>/lib/cli.js' remove
   ```
 
-  `<插件目录>` 即插件安装后的实际目录（告警日志里是完整路径）。`apply` 支持 `--preferred <ip>`、`--timeout <ms>`、`--dry-run`，以及离线直接指定地址的 `--ip <ipv4>`。助手不会自行提权，也不会保存任何凭据。
-- **无需刷新 DNS**：Linux 下 Node/glibc 通过 nsswitch 的 `files` 直接读取 `/etc/hosts`，插件不会执行 `ipconfig` 或 `resolvectl`。
-- 验证：`getent hosts amr-link.open-design.ai` 应只返回固定的那个 IP。
-- 注意：若 DSH 运行在 **WSL** 中，宿主 Windows 的 hosts 不受影响，这里修改的是 WSL 发行版自己的 `/etc/hosts`（WSL 重启时可能重新生成，重新 `apply` 即可）。部分启用 SELinux 的发行版如限制写入，请按审计日志放行或手动添加。
+  页面上的“复制”按钮会给出带真实绝对路径的完整命令；`--selection-file` 可省略（默认取 `$DSH_HOME/opendesign-netfix/selection.json` 或 `~/.dsh/...`），sudo 环境下由页面显式传入更可靠。`apply` 在未显式传 `--ip` 或 `--preferred` 时会读取页面保存的选择。助手不会自行提权，也不保存凭据。
+- **无需刷新 DNS**：Linux 下 Node/glibc 通过 nsswitch 的 `files` 直接读取 `/etc/hosts`。验证：`getent hosts amr-link.open-design.ai`。
+- 若 DSH 运行在 **WSL** 中，修改的是该 WSL 发行版自己的 `/etc/hosts`（重启可能重新生成，重新执行 `apply` 即可）。
 
 ## 配置（`cordis.patch.yml` 的 `opendesign-netfix` 行）
 
 | 字段 | 默认值 | 说明 |
 | --- | --- | --- |
-| `preferredIp` | `""` | 优先使用的 IPv4；探测不健康时自动回退到其它健康候选。 |
+| `preferredIp` | `""` | 配置文件里的首选 IPv4；页面未保存用户选择时生效，不健康时回退最快节点。 |
 | `refreshMinutes` | `30` | 周期复测间隔（分钟）；`0` 表示只在启动时探测一次。 |
 | `probeTimeoutMs` | `5000` | 单个候选 IP 的探测超时（1000–30000 ms）。 |
 | `dryRun` | `false` | 只探测并写日志，不改 hosts。 |
@@ -54,9 +64,9 @@ DeepSeek Harness (DSH) Host 插件：自动探测 `amr-link.open-design.ai` 的 
 
 ## 卸载与回滚
 - 在 DSH 中禁用或卸载插件（且有写 hosts 权限）：托管块自动移除；Windows 会刷新 DNS，Linux 不需要。
-- 无权限时手动执行：`sudo node "<插件目录>/lib/cli.js" remove`。
+- 无权限时手动执行：`sudo node '<插件目录>/lib/cli.js' remove`。
 - 手工回滚：删除 hosts（Windows：`C:\Windows\System32\drivers\etc\hosts`；Linux：`/etc/hosts`）中 `# >>> dsh-opendesign-netfix >>>` 到 `# <<< dsh-opendesign-netfix <<<` 的三行；Windows 再执行 `ipconfig /flushdns`。
-- 首次写入前的原始 hosts 备份在 `$DSH_HOME/opendesign-netfix/hosts-original.backup`（未设置 `DSH_HOME` 时为 `~/.dsh/opendesign-netfix/hosts-original.backup`；Windows 上即 `%DSH_HOME%\opendesign-netfix\hosts-original.backup`）。
+- 原始 hosts 备份在 `$DSH_HOME/opendesign-netfix/hosts-original.backup`（未设置 DSH_HOME 时为 `~/.dsh/opendesign-netfix/hosts-original.backup`）。
 
 更多细节见 [docs/DETAIL.md](docs/DETAIL.md)；English notes in [docs/DETAIL.en.md](docs/DETAIL.en.md)。
 

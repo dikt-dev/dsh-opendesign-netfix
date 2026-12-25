@@ -158,6 +158,7 @@ test('plugin lifecycle on a simulated Linux platform pins via LF file and remove
   const ctx = {
     logger: { info: (m) => logs.push('INFO ' + m), warn: (m) => logs.push('WARN ' + m) },
     effect(fn) { cleanup = fn() },
+    inject() {},
   }
   const fakeLinux = { kind: 'linux', label: 'Linux', hostsPath: hosts }
   const stubProbe = async () => ({

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "OpenDesign 网关网络修复",
-    "description": "DeepSeek Harness（DSH）Host 插件，支持 Windows 与 Linux：探测 amr-link.open-design.ai 的 Cloudflare 边缘 IP，并通过托管 hosts 块把域名固定到最健康的节点。Windows 需以管理员权限运行 DSH；Linux 需能写入 /etc/hosts（以 root 运行，或用随插件提供的 sudo 助手 CLI）。",
+    "description": "DeepSeek Harness（DSH）Host 插件，支持 Windows 与 Linux：自动探测 amr-link.open-design.ai 的可用边缘节点，提供设置页让用户查看耗时并选择首选节点，通过托管 hosts 块固定，并在无写权限时显示插件目录与提权命令。Windows 需管理员权限；Linux 需 root 或使用随插件提供的 sudo 助手。",
     "detail": "docs/DETAIL.md"
   }
 }

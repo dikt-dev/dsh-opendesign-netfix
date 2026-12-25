@@ -1,7 +1,7 @@
 {
   "name": "dsh-opendesign-netfix",
-  "version": "1.1.1",
-  "description": "DeepSeek Harness (DSH) Host plugin for Windows and Linux: pins amr-link.open-design.ai to a healthy Cloudflare edge IP through a managed hosts block.",
+  "version": "1.2.0",
+  "description": "DeepSeek Harness (DSH) Host plugin for Windows and Linux: probes OpenDesign gateway edge nodes, lets you choose one in a settings page, and pins it through a managed hosts block.",
   "type": "module",
   "license": "MIT",
   "author": "dikt-dev",
@@ -26,11 +26,13 @@
   "main": "./lib/index.js",
   "exports": {
     ".": "./lib/index.js",
+    "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "files": [
+    "client.js",
     "lib",
     "locale",
     "docs",
@@ -46,6 +48,14 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-locale"
+      ]
     }
   },
   "scripts": {
