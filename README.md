@@ -10,7 +10,7 @@ DeepSeek Harness (DSH) 插件：自动探测 `amr-link.open-design.ai` 的 Cloud
 
 - HTTPS（首选）：`https://github.com/dikt-dev/dsh-opendesign-netfix`
 - SSH（HTTPS 超时或失败时使用）：`git+ssh://git@github.com/dikt-dev/dsh-opendesign-netfix.git`
-- 固定到 v1.2.0：`https://github.com/dikt-dev/dsh-opendesign-netfix#v1.2.0`
+- 固定到 v1.2.1：`https://github.com/dikt-dev/dsh-opendesign-netfix#v1.2.1`
 
 说明：
 - “安装源”下拉框（如“中国大陆镜像源”）只作用于 npm 包名；GitHub 地址直接走 GitHub 下载。若安装报网络错误或超时，可重试，或改用 SSH 地址（必须以 `git+ssh://` 开头；pnpm 不接受 `git@github.com:...` 的 scp 简写，且需先把该电脑的 SSH 公钥添加到 GitHub 账号）。也可以使用 GitHub 简写 `github:dikt-dev/dsh-opendesign-netfix`。
@@ -25,7 +25,7 @@ DeepSeek Harness (DSH) 插件：自动探测 `amr-link.open-design.ai` 的 Cloud
 
 安装/更新插件后刷新 DSH 页面，打开 **Settings（设置）→ OpenDesign 网络**：
 
-- 页面自动展示当前域名解析出的候选节点（DNS A 记录、配置首选、已保存选择与当前固定 IP），每行显示：可用/不可用、HTTPS 探测耗时（ms）、HTTP 状态；并标出“最快”“首选”“当前固定”。探测由 DSH Host 在本机执行，在页面点“重新探测”会立即复测。
+- 页面自动展示当前域名解析出的候选节点（DNS A 记录、配置首选、已保存选择与当前固定 IP）；若本机 DNS 只返回 0–1 个 A 记录或查询失败，插件会自动用系统 `dns.lookup` 重试并补充两个已知的历史 Cloudflare 边缘 IP（`104.21.45.58`、`172.67.210.105`）一起探测，页面会注明使用了历史候选。每行显示：可用/不可用、HTTPS 探测耗时（ms）、HTTP 状态；并标出“最快”“首选”“当前固定”。探测由 DSH Host 在本机执行，在页面点“重新探测”会立即复测。
 - 点击任一可用节点的单选框即把它保存为首选，并立即尝试写入 hosts；点击“清除我的选择”回到自动模式（或配置文件里的 `preferredIp`）。
 - 首选节点健康时始终优先使用它（即使不是最快）；它不可用时临时回退到最快的健康节点，页面给出提示，恢复后自动切回你的选择。
 - 若 DSH 没有写 hosts 权限，页面顶部显示提示卡：**插件目录**、`cli.js` 路径、`hosts` 路径、选择状态文件路径，以及可直接复制的 `apply` / `remove` 命令（Linux 带 `sudo`）。本次选择仍会保存，执行命令后点“刷新状态”即可看到生效结果。

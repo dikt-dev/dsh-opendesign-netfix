@@ -9,7 +9,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 
 test('manifest is a DSH bundle with a client plugin, compatible with DSH 0.3.0-rc.4 and later 0.3.x', () => {
   assert.equal(pkg.name, 'dsh-opendesign-netfix')
-  assert.equal(pkg.version, '1.2.0')
+  assert.equal(pkg.version, '1.2.1')
   assert.equal(pkg.engines.dsh, '^0.3.0-rc.4')
   assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
   assert.equal(fs.existsSync(path.join(ROOT, pkg.dsh.bundle.patch)), true)

@@ -79,6 +79,9 @@ window.__ModuleLoader__.load({
       dnsErrorDetail: '（DNS：{code}）',
       probePending: '还没有探测结果。点击“重新探测”开始。',
       pinMismatch: '当前 hosts 固定的 {pin} 与最新选择 {effective} 不一致；请查看权限提示或点击“重新探测”。',
+      fallbackSource: '本机 DNS 返回的可用 A 记录不足两个{dns}，已自动补充已知的历史候选 IP 一并探测（不会直接使用，需探测通过）。',
+      dnsErrorPart: '（{codes}）',
+      dnsErrorPair: 'dns={dns}，lookup={lookup}',
       selectSaved: '已选择 {ip} 为首选节点。',
       selectionSavedNoPerm: '已保存选择，但当前进程无写权限；请按提示执行命令应用更改。',
       selectionCleared: '已清除我的选择，恢复为 {mode}。',
@@ -156,6 +159,9 @@ window.__ModuleLoader__.load({
       dnsErrorDetail: ' (DNS: {code})',
       probePending: 'No probe results yet. Click “Probe again” to start.',
       pinMismatch: 'The hosts pin {pin} does not match the latest choice {effective}. Check the permission notice or probe again.',
+      fallbackSource: 'The local DNS returned fewer than two usable A records{dns}, so known historical candidate IPs were added to the probe as well (they are probed, never used blindly).',
+      dnsErrorPart: ' ({codes})',
+      dnsErrorPair: 'dns={dns}, lookup={lookup}',
       selectSaved: 'Selected {ip} as the preferred node.',
       selectionSavedNoPerm: 'Your choice was saved, but this process cannot write hosts. Run the command shown above to apply it.',
       selectionCleared: 'Cleared your choice; now using {mode}.',
@@ -644,6 +650,9 @@ window.__ModuleLoader__.load({
       const busy = busyKey !== null
       const noCandidates = st.lastProbe && candidates.length === 0
       const noneHealthy = st.lastProbe && candidates.length > 0 && ready.length === 0
+      const dnsErrors = []
+      if (st.lastProbe && st.lastProbe.dnsError) dnsErrors.push('dns=' + st.lastProbe.dnsError)
+      if (st.lastProbe && st.lastProbe.lookupError) dnsErrors.push('lookup=' + st.lastProbe.lookupError)
 
       return h('div', { className: 'onf-root' },
         h('style', null, CSS),
@@ -693,6 +702,7 @@ window.__ModuleLoader__.load({
           ) : null,
           noCandidates ? h('p', { className: 'onf-inline-warn' }, tt(lang, 'noCandidates', { dns: st.lastProbe.dnsError ? tt(lang, 'dnsErrorDetail', { code: st.lastProbe.dnsError }) : '' })) : null,
           noneHealthy ? h('p', { className: 'onf-inline-warn' }, tt(lang, 'allUnhealthy')) : null,
+          st.lastProbe && st.lastProbe.usedKnownFallback ? h('p', { className: 'onf-note', role: 'status' }, tt(lang, 'fallbackSource', { dns: dnsErrors.length > 0 ? tt(lang, 'dnsErrorPart', { codes: dnsErrors.join(', ') }) : '' })) : null,
           st.lastProbe && candidates.length > 0 ? h('p', { className: 'onf-note' }, tt(lang, 'nodesSource')) : null,
           !st.selectedIp && st.selectionSource === 'auto' && ready.length > 0 ? h('p', { className: 'onf-note' }, tt(lang, 'autoModeHint')) : null,
           st.selectedIp && st.selectionFallback ? h('p', { className: 'onf-inline-warn', role: 'status' }, tt(lang, 'fallbackSelected', { selected: st.selectedIp, effective: st.effectiveIp })) : null,

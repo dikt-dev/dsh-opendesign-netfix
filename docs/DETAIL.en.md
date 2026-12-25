@@ -8,7 +8,7 @@ A DeepSeek Harness (DSH) plugin that probes available Cloudflare edge nodes for 
 In DSH open **Plugins → Add plugin** and enter either address below, then click Install:
 - HTTPS (preferred): `https://github.com/dikt-dev/dsh-opendesign-netfix`
 - SSH (fallback when HTTPS stalls): `git+ssh://git@github.com/dikt-dev/dsh-opendesign-netfix.git`
-- Pin a release: `https://github.com/dikt-dev/dsh-opendesign-netfix#v1.2.0`
+- Pin a release: `https://github.com/dikt-dev/dsh-opendesign-netfix#v1.2.1`
 - Compatible with DeepSeek Harness `0.3.0-rc.4` and later 0.3.x releases (`engines.dsh: ^0.3.0-rc.4`).
 
 Reload the DSH page after installing or updating so the new Client module loads. You can also download this repository or the Release tarball and pick it in the Add plugin dialog.
@@ -16,7 +16,7 @@ Reload the DSH page after installing or updating so the new Client module loads.
 ## Node selection page (Settings → OpenDesign network)
 - Entry: DSH **Settings → OpenDesign network**.
 - Shows: currently pinned hosts IP, selection mode (user preferred / config preferred / automatic fastest), last probe time and auto re-probe interval.
-- Candidates: deduplicated DNS A records of the domain, configured `preferredIp`, saved selection and current hosts pin. Each row shows the IP, healthy/unavailable badge, probe latency, HTTP status, failure reason (timeout / connection reset / …) and badges for Fastest / Preferred / Pinned.
+- Candidates: deduplicated DNS A records of the domain, configured `preferredIp`, saved selection and current hosts pin. When the local DNS returns fewer than two A records (or fails), the plugin retries with the OS resolver (`dns.lookup`) and adds two known historical Cloudflare edge IPs (`104.21.45.58`, `172.67.210.105`) to the probe; the page notes when historical candidates were used, and they still have to pass the HTTPS probe before they can be chosen. Each row shows the IP, healthy/unavailable badge, probe latency, HTTP status, failure reason (timeout / connection reset / …) and badges for Fastest / Preferred / Pinned.
 - Actions: **Probe again** runs a new concurrent probe (3 second cooldown); **Refresh status** only re-reads state and the current hosts pin; clicking a healthy node’s radio saves it as preferred and tries to write hosts immediately; **Clear my choice** appears only when a user selection is saved. Unavailable nodes are disabled and cannot be selected.
 - Fallback: a healthy preferred node is always used, even if it is not the fastest. If it is unavailable, the fastest healthy node is used temporarily, the page shows a fallback notice, the saved choice is kept, and the pin switches back automatically when the preferred node recovers. If all nodes are unavailable or there are no candidates, the existing hosts mapping is kept and the page explains why.
 - Permission notice: when this DSH process cannot write hosts (`writable=false` or the latest write failed), a banner at the top shows the plugin directory, `cli.js` path, hosts path, selection file path, and copyable `apply` / `remove` commands (`sudo` on Linux; on Windows it asks for an elevated terminal). If hosts already contains the effective pin (for example written by the sudo helper), the banner notes that the pinned IP is already active. Even with write permission, the collapsed “Plugin directory and command line” section at the bottom lists the same paths and commands.

@@ -9,7 +9,7 @@
 在 DSH 的 **Plugins → Add plugin** 输入下面任一地址并点“安装”：
 - HTTPS（首选）：`https://github.com/dikt-dev/dsh-opendesign-netfix`
 - SSH（HTTPS 超时或失败时）：`git+ssh://git@github.com/dikt-dev/dsh-opendesign-netfix.git`
-- 固定版本：`https://github.com/dikt-dev/dsh-opendesign-netfix#v1.2.0`
+- 固定版本：`https://github.com/dikt-dev/dsh-opendesign-netfix#v1.2.1`
 - 兼容 DeepSeek Harness `0.3.0-rc.4` 及以上同系列（`engines.dsh: ^0.3.0-rc.4`）。
 
 安装/更新后刷新 DSH 页面以加载新的 Client 模块。若安装报网络错误可重试或改用 SSH 地址；也可以下载本仓库或 Release 的 tgz 后在添加插件对话框里选择。
@@ -17,7 +17,7 @@
 ## 节点选择页面（设置 → OpenDesign 网络）
 - 入口：DSH **Settings（设置）→ OpenDesign 网络**。
 - 页面显示：当前 hosts 固定 IP、选择模式（用户首选 / 配置文件首选 / 自动最快）、上次探测时间、自动复测间隔。
-- 候选节点：该域名 DNS A 记录、配置 `preferredIp`、已保存选择、当前固定 IP 去重汇总。每行显示 IP、可用/不可用徽标、探测耗时、HTTP 状态、不可用原因（超时/连接重置等）以及“最快 / 首选 / 当前固定”标签。
+- 候选节点：该域名 DNS A 记录、配置 `preferredIp`、已保存选择、当前固定 IP 去重汇总。为兼容本机 DNS 只返回单个或零个 A 记录的环境（如部分 systemd-resolved/沙箱配置），`dns.resolve4` 不足两个时还会用系统 `dns.lookup` 重试，并补充两个已知历史 Cloudflare 边缘 IP（`104.21.45.58`、`172.67.210.105`）一起探测；使用历史候选时页面会给出说明，且历史候选同样必须探测通过才可用。每行显示 IP、可用/不可用徽标、探测耗时、HTTP 状态、不可用原因（超时/连接重置等）以及“最快 / 首选 / 当前固定”标签。
 - 交互：“重新探测”触发一次新的并发探测（3 秒冷却）；“刷新状态”只重新读取状态与当前 hosts 固定；点击可用节点单选即保存为首选并立即尝试写入 hosts；只有当前保存了用户选择时才显示“清除我的选择”。不可用节点禁用、不可选。
 - 回退：首选节点健康时优先使用（即使不是最快）；首选不可用时临时改用最快健康节点，页面显示回退提示，选择仍保留，恢复后自动切回。全部不可用或没有候选时保留现有 hosts 映射并提示。
 - 权限提示：当 DSH 进程不能写 hosts（`writable=false` 或最近一次写入失败）时，页面顶部显示提示卡，列出插件目录、`cli.js` 路径、hosts 路径与选择状态文件路径，并提供带一键复制的 `apply` / `remove` 命令（Linux 使用 `sudo`，Windows 提示在管理员终端执行）。若 hosts 已由 sudo 助手写入且与当前选择一致，提示会说明“当前固定 IP 已生效”。即使有权限，页面底部折叠区也能查看并复制这些内容。

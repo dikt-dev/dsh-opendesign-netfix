@@ -1,6 +1,6 @@
 {
   "name": "dsh-opendesign-netfix",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "DeepSeek Harness (DSH) Host plugin for Windows and Linux: probes OpenDesign gateway edge nodes, lets you choose one in a settings page, and pins it through a managed hosts block.",
   "type": "module",
   "license": "MIT",
