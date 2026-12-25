@@ -9,6 +9,8 @@ window.__ModuleLoader__.load({
       status: '/api/opendesign-netfix/status',
       probe: '/api/opendesign-netfix/probe',
       select: '/api/opendesign-netfix/select',
+      candidates: '/api/opendesign-netfix/candidates',
+      candidatesRemove: '/api/opendesign-netfix/candidates/remove',
     }
 
     const ZH = {
@@ -89,6 +91,37 @@ window.__ModuleLoader__.load({
       selectFailed: '应用选择失败：{detail}。',
       statusRefreshed: '状态已刷新。',
       radioLabel: '设 {ip} 为首选节点',
+      manualTitle: '手动添加节点',
+      manualDesc: '输入公网 IPv4，插件会立即通过 HTTPS 测试该地址；测试通过后才会加入候选，可再设为首选。',
+      manualPlaceholder: '例如 104.21.45.58',
+      manualAdd: '测试并添加',
+      manualTesting: '测试中…',
+      manualInvalid: '请输入合法的 IPv4 地址。',
+      manualAdded: '已添加 {ip}（{ms} ms），可在列表中设为首选。',
+      manualAddedNoMs: '已添加 {ip}，可在列表中设为首选。',
+      errInvalidIp: '节点地址必须是合法的 IPv4 地址。',
+      errNonPublicIp: '只能添加公网 IPv4 地址（私网、回环、保留地址不可添加）。',
+      errAlreadyExists: '该地址已在候选列表中，直接选择即可。',
+      errTooMany: '自定义候选最多 {n} 个，请先移除不用的节点。',
+      errUnhealthy: '节点 {ip} 测试不可用（{reason}），未添加。',
+      errAddFailed: '添加失败：{detail}。',
+      manualBadge: '手动',
+      remove: '移除',
+      removing: '移除中…',
+      removed: '已移除自定义节点 {ip}。',
+      removedAndCleared: '已移除自定义节点 {ip}，并清除了对应首选。',
+      errRemoveFailed: '移除失败：{detail}。',
+      sourcesTitle: '候选来源诊断',
+      sourcesSummary: '共 {total} 个来源，{ok} 个成功',
+      sourceKindSystem: '本机 DNS',
+      sourceKindLookup: 'OS lookup',
+      sourceKindDns: 'UDP DNS',
+      sourceKindDoh: 'DoH',
+      sourceReturned: '返回：{ips}',
+      sourceNoRecords: '无 A 记录',
+      sourceErrorLine: '{error} · {ms} ms',
+      sourceOkLine: '{ms} ms',
+      manualNote: '手动添加的节点会保留在候选中直到你移除它；只有实时 HTTPS 测试通过才会加入。',
     }
 
     const EN = {
@@ -169,6 +202,37 @@ window.__ModuleLoader__.load({
       selectFailed: 'Could not apply the choice: {detail}.',
       statusRefreshed: 'Status refreshed.',
       radioLabel: 'Make {ip} the preferred node',
+      manualTitle: 'Add a node manually',
+      manualDesc: 'Enter a public IPv4 address. The plugin tests it over HTTPS immediately and only adds it when reachable; you can then make it preferred.',
+      manualPlaceholder: 'e.g. 104.21.45.58',
+      manualAdd: 'Test and add',
+      manualTesting: 'Testing…',
+      manualInvalid: 'Enter a valid IPv4 address.',
+      manualAdded: 'Added {ip} ({ms} ms). You can make it preferred in the list.',
+      manualAddedNoMs: 'Added {ip}. You can make it preferred in the list.',
+      errInvalidIp: 'The node address must be a valid IPv4 address.',
+      errNonPublicIp: 'Only public IPv4 addresses can be added (private, loopback and reserved ranges are rejected).',
+      errAlreadyExists: 'This address is already a candidate; select it directly.',
+      errTooMany: 'At most {n} custom candidates are allowed. Remove an unused node first.',
+      errUnhealthy: 'Node {ip} failed the test ({reason}) and was not added.',
+      errAddFailed: 'Could not add the node: {detail}.',
+      manualBadge: 'Manual',
+      remove: 'Remove',
+      removing: 'Removing…',
+      removed: 'Removed custom node {ip}.',
+      removedAndCleared: 'Removed custom node {ip} and cleared its preference.',
+      errRemoveFailed: 'Could not remove the node: {detail}.',
+      sourcesTitle: 'Candidate discovery diagnostics',
+      sourcesSummary: '{ok} of {total} sources succeeded',
+      sourceKindSystem: 'System DNS',
+      sourceKindLookup: 'OS lookup',
+      sourceKindDns: 'UDP DNS',
+      sourceKindDoh: 'DoH',
+      sourceReturned: 'Returned: {ips}',
+      sourceNoRecords: 'No A records',
+      sourceErrorLine: '{error} · {ms} ms',
+      sourceOkLine: '{ms} ms',
+      manualNote: 'A manually added node stays in the candidates until you remove it; it is added only after passing a live HTTPS test.',
     }
 
     function tt(lang, key, vars) {
@@ -235,6 +299,12 @@ window.__ModuleLoader__.load({
       if (candidate.error === 'TIMEOUT') return tt(lang, 'timeout')
       if (candidate.error === 'ECONNRESET') return tt(lang, 'connectionReset')
       return candidate.error || tt(lang, 'unavailable')
+    }
+
+    function errorText(lang, code) {
+      if (code === 'TIMEOUT') return tt(lang, 'timeout')
+      if (code === 'ECONNRESET') return tt(lang, 'connectionReset')
+      return code || tt(lang, 'unavailable')
     }
 
     function networkDetail(lang, result) {
@@ -325,7 +395,23 @@ window.__ModuleLoader__.load({
       '.onf-skeleton-wrap{display:flex;flex-direction:column;gap:8px}',
       '.onf-skeleton.onf-w40{width:40%}.onf-skeleton.onf-w65{width:65%}',
       '@keyframes onf-pulse{0%,100%{opacity:.55}50%{opacity:1}}',
-      '@media (max-width:560px){.onf-root{gap:13px}.onf-node{flex-wrap:wrap;padding:12px}.onf-node-side{flex:none;flex-direction:row;align-items:center;text-align:left;gap:8px;width:100%;padding-left:28px}.onf-head{gap:10px}.onf-title{font-size:18px}}',
+      '.onf-manual{border:.5px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);padding:12px 14px;display:flex;flex-direction:column;gap:8px}',
+      '.onf-manual-title{margin:0;font-size:12.5px;font-weight:650;color:var(--dsw-alias-label-primary)}',
+      '.onf-manual-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+      '.onf-input{flex:1 1 180px;min-width:0;height:32px;padding:0 10px;border:.5px solid var(--dsw-alias-border-l3);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;outline:none}',
+      '.onf-input::placeholder{color:var(--dsw-alias-label-tertiary)}',
+      '.onf-input:focus-visible{border-color:var(--dsw-alias-brand-primary);outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
+      '.onf-input:disabled{opacity:.55;cursor:default}',
+      '.onf-linkbtn.onf-danger{color:var(--dsw-alias-state-error-primary)}',
+      '.onf-source{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-top:.5px solid var(--dsw-alias-border-l2);font-size:12px}',
+      '.onf-source:first-child{border-top:0;padding-top:0}',
+      '.onf-source-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}',
+      '.onf-source-name{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:500;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}',
+      '.onf-source-detail{color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}',
+      '.onf-source-detail.onf-ok{color:var(--dsw-alias-state-success-primary)}',
+      '.onf-source-detail.onf-bad{color:var(--dsw-alias-state-error-primary)}',
+      '.onf-srcline{color:var(--dsw-alias-label-tertiary);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}',
+      '@media (max-width:560px){.onf-root{gap:13px}.onf-node{flex-wrap:wrap;padding:12px}.onf-node-side{flex:none;flex-direction:row;align-items:center;text-align:left;gap:8px;width:100%;padding-left:28px}.onf-head{gap:10px}.onf-title{font-size:18px}.onf-manual-form{flex-direction:column;align-items:stretch}.onf-input{flex:1 1 auto;width:100%}.onf-manual-form .onf-btn{width:100%}}',
       '@media (prefers-reduced-motion:reduce){.onf-spin,.onf-skeleton{animation:none}.onf-btn,.onf-node{transition:none}}',
     ].join('\n')
 
@@ -406,13 +492,14 @@ window.__ModuleLoader__.load({
     }
 
     function NodeRow(props) {
-      const { lang, candidate, status, busyKey, onSelect } = props
+      const { lang, candidate, status, busyKey, onSelect, onRemove } = props
       const selected = status.selectedIp === candidate.ip
       const pinned = !!(status.currentPin && status.currentPin.ip === candidate.ip)
       const badges = []
       if (selected) badges.push(h('span', { key: 'sel', className: 'onf-badge onf-brand' }, tt(lang, 'selectedBadge')))
       else if (candidate.recommended) badges.push(h('span', { key: 'rec', className: 'onf-badge onf-brand' }, tt(lang, 'recommended')))
       if (pinned) badges.push(h('span', { key: 'pin', className: 'onf-badge onf-neutral' }, tt(lang, 'pinnedBadge')))
+      if (candidate.manual) badges.push(h('span', { key: 'manual', className: 'onf-badge onf-neutral' }, tt(lang, 'manualBadge')))
       const busy = busyKey !== null && busyKey !== undefined
       const disabled = !candidate.ok || busy
       const rowClass = 'onf-node' + (selected ? ' onf-selected' : '') + (!candidate.ok ? ' onf-dead' : '')
@@ -439,6 +526,7 @@ window.__ModuleLoader__.load({
               ? h('span', null, tt(lang, 'httpStatus', { status: candidate.status !== null && candidate.status !== undefined ? candidate.status : '-' }))
               : h('span', null, reasonText(lang, candidate)),
             busy && busyKey === candidate.ip ? h('span', null, h('span', { className: 'onf-spin', 'aria-hidden': 'true' }), ' ' + tt(lang, 'selecting')) : null,
+            candidate.sources && candidate.sources.length > 0 ? h('span', { className: 'onf-srcline', title: candidate.sources.join(', ') }, candidate.sources.slice(0, 4).join(' · ') + (candidate.sources.length > 4 ? ' +' + (candidate.sources.length - 4) : '')) : null,
           ),
         ),
         h('div', { className: 'onf-node-side' },
@@ -446,6 +534,34 @@ window.__ModuleLoader__.load({
             ? h('span', { className: 'onf-latency' }, tt(lang, 'latency', { ms: candidate.ms }))
             : h('span', { className: 'onf-latency' }, '—'),
           h('span', { className: 'onf-http' }, selected ? tt(lang, 'selectedBadge') : (candidate.ok ? tt(lang, 'ok') : reasonText(lang, candidate))),
+          candidate.manual ? h('button', {
+            type: 'button',
+            className: 'onf-linkbtn onf-danger',
+            disabled: busy || busyKey === 'manual-add',
+            'aria-label': tt(lang, 'remove') + ' ' + candidate.ip,
+            onClick: () => { if (!busy) onRemove(candidate.ip) },
+          }, busyKey === 'remove:' + candidate.ip ? tt(lang, 'removing') : tt(lang, 'remove')) : null,
+        ),
+      )
+    }
+
+    function CandidateSourceDiagnostics(props) {
+      const { lang, status } = props
+      const sources = status && status.lastProbe && Array.isArray(status.lastProbe.sources) ? status.lastProbe.sources : []
+      if (sources.length === 0) return null
+      const okCount = sources.filter((s) => s.ok).length
+      const kindLabel = (kind) => kind === 'system' ? tt(lang, 'sourceKindSystem') : kind === 'lookup' ? tt(lang, 'sourceKindLookup') : kind === 'dns' ? tt(lang, 'sourceKindDns') : kind === 'doh' ? tt(lang, 'sourceKindDoh') : String(kind)
+      return h('details', { className: 'onf-details' },
+        h('summary', null, tt(lang, 'sourcesTitle') + ' · ' + tt(lang, 'sourcesSummary', { total: sources.length, ok: okCount })),
+        h('div', { className: 'onf-details-body' },
+          sources.map((s, index) => h('div', { key: index, className: 'onf-source' },
+            h('div', { className: 'onf-source-head' },
+              h('span', { className: 'onf-badge ' + (s.ok ? 'onf-ok' : 'onf-bad') }, kindLabel(s.kind)),
+              h('span', { className: 'onf-source-name' }, String(s.name || '')),
+              h('span', { className: 'onf-source-detail ' + (s.ok ? 'onf-ok' : 'onf-bad') }, s.ok ? tt(lang, 'sourceOkLine', { ms: s.ms }) : tt(lang, 'sourceErrorLine', { error: s.error || 'ERROR', ms: s.ms })),
+            ),
+            s.ok ? h('div', { className: 'onf-source-detail' }, s.ips && s.ips.length ? tt(lang, 'sourceReturned', { ips: s.ips.join(', ') }) : tt(lang, 'sourceNoRecords')) : null,
+          )),
         ),
       )
     }
@@ -456,6 +572,7 @@ window.__ModuleLoader__.load({
       const [loading, setLoading] = useState(true)
       const [probing, setProbing] = useState(false)
       const [busyKey, setBusyKey] = useState(null)
+      const [manualInput, setManualInput] = useState('')
       const [notice, setNotice] = useState(null)
       const [copiedKey, setCopiedKey] = useState(null)
       const [loadError, setLoadError] = useState(null)
@@ -619,6 +736,56 @@ window.__ModuleLoader__.load({
         }
       }, [lang, showNotice])
 
+      const addManual = useCallback(async () => {
+        if (busyRef.current) return
+        const ip = manualInput.trim()
+        if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)) {
+          showNotice('err', 'manualInvalid')
+          return
+        }
+        busyRef.current = true
+        setBusyKey('manual-add')
+        const r = await apiFetch(API.candidates, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ip }) }, 35000)
+        busyRef.current = false
+        if (!mounted.current) return
+        setBusyKey(null)
+        if (r.ok && r.body) {
+          if (r.body.status) setStatus(r.body.status)
+          setManualInput('')
+          const ms = r.body.probe && typeof r.body.probe.ms === 'number' ? r.body.probe.ms : null
+          if (ms === null) showNotice('ok', 'manualAddedNoMs', { ip })
+          else showNotice('ok', 'manualAdded', { ip, ms })
+          return
+        }
+        if (r.body && r.body.status) setStatus(r.body.status)
+        const code = r.body && r.body.error
+        if (code === 'INVALID_IP') showNotice('err', 'errInvalidIp')
+        else if (code === 'NON_PUBLIC_IP') showNotice('err', 'errNonPublicIp')
+        else if (code === 'ALREADY_EXISTS') showNotice('err', 'errAlreadyExists')
+        else if (code === 'TOO_MANY') showNotice('err', 'errTooMany', { n: (r.body.status && r.body.status.maxCustomCandidates) || 10 })
+        else if (code === 'UNHEALTHY') showNotice('err', 'errUnhealthy', { ip, reason: errorText(lang, r.body.probe && r.body.probe.error) })
+        else if (r.status === 0) showNotice('err', r.networkError === 'timeout' ? 'errTimeout' : 'errNetwork')
+        else showNotice('err', 'errAddFailed', { detail: networkDetail(lang, r) })
+      }, [manualInput, lang, showNotice])
+
+      const removeManual = useCallback(async (ip) => {
+        if (busyRef.current) return
+        busyRef.current = true
+        setBusyKey('remove:' + ip)
+        const r = await apiFetch(API.candidatesRemove, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ip }) }, 35000)
+        busyRef.current = false
+        if (!mounted.current) return
+        setBusyKey(null)
+        if (r.ok && r.body) {
+          if (r.body.status) setStatus(r.body.status)
+          showNotice('ok', r.body.clearedSelection ? 'removedAndCleared' : 'removed', { ip })
+          return
+        }
+        if (r.body && r.body.status) setStatus(r.body.status)
+        if (r.status === 0) showNotice('err', r.networkError === 'timeout' ? 'errTimeout' : 'errNetwork')
+        else showNotice('err', 'errRemoveFailed', { detail: networkDetail(lang, r) })
+      }, [lang, showNotice])
+
       if (loading) {
         return h('div', { className: 'onf-root', 'aria-busy': 'true' },
           h('style', null, CSS),
@@ -698,7 +865,7 @@ window.__ModuleLoader__.load({
           st.lastProbe && st.lastProbe.at ? null : h('p', { className: 'onf-note' }, tt(lang, 'probePending')),
           probing && candidates.length === 0 ? h('div', { className: 'onf-skeleton-wrap', 'aria-hidden': 'true' }, h('div', { className: 'onf-skeleton onf-row' }), h('div', { className: 'onf-skeleton onf-row' })) : null,
           candidates.length > 0 ? h('div', { className: 'onf-list', role: 'radiogroup', 'aria-label': tt(lang, 'nodesTitle') },
-            candidates.map((c) => h(NodeRow, { key: c.ip, lang, candidate: c, status: st, busyKey, onSelect: (ip) => { void onSelect(ip) } })),
+            candidates.map((c) => h(NodeRow, { key: c.ip, lang, candidate: c, status: st, busyKey, onSelect: (ip) => { void onSelect(ip) }, onRemove: (ip) => { void removeManual(ip) } })),
           ) : null,
           noCandidates ? h('p', { className: 'onf-inline-warn' }, tt(lang, 'noCandidates', { dns: st.lastProbe.dnsError ? tt(lang, 'dnsErrorDetail', { code: st.lastProbe.dnsError }) : '' })) : null,
           noneHealthy ? h('p', { className: 'onf-inline-warn' }, tt(lang, 'allUnhealthy')) : null,
@@ -707,7 +874,32 @@ window.__ModuleLoader__.load({
           !st.selectedIp && st.selectionSource === 'auto' && ready.length > 0 ? h('p', { className: 'onf-note' }, tt(lang, 'autoModeHint')) : null,
           st.selectedIp && st.selectionFallback ? h('p', { className: 'onf-inline-warn', role: 'status' }, tt(lang, 'fallbackSelected', { selected: st.selectedIp, effective: st.effectiveIp })) : null,
           !st.selectedIp && st.selectionSource === 'config' && st.preferredFallback ? h('p', { className: 'onf-inline-warn', role: 'status' }, tt(lang, 'fallbackPreferred', { preferred: st.preferredIp, effective: st.effectiveIp })) : null,
+          h('div', { className: 'onf-manual' },
+            h('h4', { className: 'onf-manual-title' }, tt(lang, 'manualTitle')),
+            h('p', { className: 'onf-note' }, tt(lang, 'manualDesc')),
+            h('form', { className: 'onf-manual-form', onSubmit: (event) => { event.preventDefault(); void addManual() } },
+              h('input', {
+                className: 'onf-input',
+                type: 'text',
+                inputMode: 'decimal',
+                autoComplete: 'off',
+                spellCheck: false,
+                placeholder: tt(lang, 'manualPlaceholder'),
+                value: manualInput,
+                disabled: busy || probing,
+                'aria-label': tt(lang, 'manualTitle'),
+                onChange: (event) => setManualInput(event.target.value),
+              }),
+              h('button', { type: 'submit', className: 'onf-btn', disabled: busy || probing },
+                busyKey === 'manual-add' ? h('span', { className: 'onf-spin', 'aria-hidden': 'true' }) : null,
+                busyKey === 'manual-add' ? tt(lang, 'manualTesting') : tt(lang, 'manualAdd'),
+              ),
+            ),
+            h('p', { className: 'onf-note' }, tt(lang, 'manualNote')),
+          ),
         ),
+
+        h(CandidateSourceDiagnostics, { lang, status: st }),
 
         h(DetailsSection, { lang, status: st, copiedKey, onCopy }),
 

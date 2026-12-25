@@ -43,15 +43,22 @@ test('isValidIPv4 accepts only dotted-quad IPv4 strings', () => {
 })
 
 test('normalizeConfig applies documented defaults', () => {
-  assert.deepEqual(normalizeConfig(), {
+  const defaults = normalizeConfig()
+  assert.deepEqual(defaults, {
     preferredIp: '',
     refreshMinutes: 30,
     probeTimeoutMs: 5000,
     dryRun: false,
     restoreOnDisable: true,
+    dnsServers: ['223.5.5.5', '119.29.29.29', '8.8.8.8', '1.1.1.1'],
+    dohEndpoints: ['https://dns.alidns.com/resolve', 'https://doh.pub/dns-query', 'https://cloudflare-dns.com/dns-query', 'https://dns.google/resolve'],
+    dnsTimeoutMs: 2500,
   })
-  assert.deepEqual(normalizeConfig(null), normalizeConfig())
-  assert.deepEqual(normalizeConfig({}), normalizeConfig())
+  assert.deepEqual(normalizeConfig(null), defaults)
+  assert.deepEqual(normalizeConfig({}), defaults)
+  // default arrays must be fresh copies, not shared mutable state
+  defaults.dnsServers.push('203.0.113.250')
+  assert.deepEqual(normalizeConfig().dnsServers, ['223.5.5.5', '119.29.29.29', '8.8.8.8', '1.1.1.1'])
 })
 
 test('normalizeConfig accepts valid overrides', () => {
@@ -61,13 +68,23 @@ test('normalizeConfig accepts valid overrides', () => {
     probeTimeoutMs: 1000,
     dryRun: true,
     restoreOnDisable: false,
+    dnsServers: ['9.9.9.9'],
+    dohEndpoints: ['https://example.com/dns-query'],
+    dnsTimeoutMs: 1000,
   }), {
     preferredIp: '104.21.45.58',
     refreshMinutes: 0,
     probeTimeoutMs: 1000,
     dryRun: true,
     restoreOnDisable: false,
+    dnsServers: ['9.9.9.9'],
+    dohEndpoints: ['https://example.com/dns-query'],
+    dnsTimeoutMs: 1000,
   })
+  const disabled = normalizeConfig({ dnsServers: [], dohEndpoints: [], dnsTimeoutMs: 500 })
+  assert.deepEqual(disabled.dnsServers, [])
+  assert.deepEqual(disabled.dohEndpoints, [])
+  assert.equal(disabled.dnsTimeoutMs, 500)
 })
 
 test('normalizeConfig rejects invalid values with a clear error', () => {
@@ -80,6 +97,16 @@ test('normalizeConfig rejects invalid values with a clear error', () => {
     { probeTimeoutMs: 999 },
     { probeTimeoutMs: 30001 },
     { probeTimeoutMs: NaN },
+    { dnsTimeoutMs: 499 },
+    { dnsTimeoutMs: 10001 },
+    { dnsTimeoutMs: NaN },
+    { dnsServers: '8.8.8.8' },
+    { dnsServers: ['not-an-ip'] },
+    { dnsServers: [8888] },
+    { dohEndpoints: 'https://dns.google/resolve' },
+    { dohEndpoints: ['http://dns.google/resolve'] },
+    { dohEndpoints: ['not a url'] },
+    { dohEndpoints: [123] },
     { dryRun: 'yes' },
     { restoreOnDisable: 1 },
   ]

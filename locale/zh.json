@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "OpenDesign 网关网络修复",
-    "description": "DeepSeek Harness（DSH）Host 插件，支持 Windows 与 Linux：自动探测 amr-link.open-design.ai 的可用边缘节点，提供设置页让用户查看耗时并选择首选节点，通过托管 hosts 块固定，并在无写权限时显示插件目录与提权命令。Windows 需管理员权限；Linux 需 root 或使用随插件提供的 sudo 助手。",
+    "description": "DeepSeek Harness（DSH）Host 插件，支持 Windows 与 Linux：通过多个 UDP DNS 与 DoH 来源自动探测 amr-link.open-design.ai 的可用边缘节点，设置页展示每个节点的可用性与耗时，支持选择首选节点以及手动测试并添加公网 IP；通过托管 hosts 块固定，无写权限时显示插件目录与提权命令。",
     "detail": "docs/DETAIL.md"
   }
 }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "OpenDesign gateway netfix",
-    "description": "DeepSeek Harness (DSH) Host plugin for Windows and Linux: probes healthy edge nodes for amr-link.open-design.ai, shows them on a settings page where you can pick a preferred node, pins it through a managed hosts block, and displays the plugin directory with sudo helper commands when write permission is missing. Windows needs elevation; Linux needs root or the bundled sudo helper.",
+    "description": "DeepSeek Harness (DSH) Host plugin for Windows and Linux: discovers healthy edge nodes for amr-link.open-design.ai through multiple UDP DNS and DoH resolvers plus live HTTPS probes. A settings page lists every candidate with health and latency, lets you choose a preferred node or test and add a public IP manually, pins it through a managed hosts block, and shows the plugin directory with sudo helper commands when write permission is missing.",
     "detail": "docs/DETAIL.en.md"
   }
 }

@@ -9,7 +9,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 
 test('manifest is a DSH bundle with a client plugin, compatible with DSH 0.3.0-rc.4 and later 0.3.x', () => {
   assert.equal(pkg.name, 'dsh-opendesign-netfix')
-  assert.equal(pkg.version, '1.2.1')
+  assert.equal(pkg.version, '1.3.0')
   assert.equal(pkg.engines.dsh, '^0.3.0-rc.4')
   assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
   assert.equal(fs.existsSync(path.join(ROOT, pkg.dsh.bundle.patch)), true)
@@ -27,7 +27,7 @@ test('manifest exports point at shipped runtime resources and include the client
   assert.equal(pkg.main, './lib/index.js')
   assert.equal(pkg.exports['./client'], './client.js')
   assert.ok(pkg.files.includes('client.js'))
-  for (const file of ['lib/cli.js', 'lib/hosts.js', 'lib/probe.js', 'lib/service.js', 'lib/routes.js', 'lib/selection.js', 'lib/paths.js']) {
+  for (const file of ['lib/cli.js', 'lib/hosts.js', 'lib/probe.js', 'lib/service.js', 'lib/routes.js', 'lib/selection.js', 'lib/paths.js', 'lib/dns-discovery.js', 'lib/custom-candidates.js']) {
     assert.equal(fs.existsSync(path.join(ROOT, file)), true, file)
   }
 })
@@ -38,6 +38,9 @@ test('client.js uses the DSH module-loader format and registers a settings secti
   assert.match(source, /id:\s*'dsh-opendesign-netfix'/)
   assert.match(source, /ctx\.slots\.inject\('settings\.section'/)
   assert.match(source, /\/api\/opendesign-netfix\/status/)
+  assert.match(source, /\/api\/opendesign-netfix\/candidates/)
+  assert.match(source, /manualTitle:/)
+  assert.match(source, /sourcesTitle:/)
   assert.equal(source.includes("require('@deepseek-ai/"), false, 'no Harness Client package imports')
 })
 

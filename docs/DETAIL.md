@@ -9,7 +9,7 @@
 在 DSH 的 **Plugins → Add plugin** 输入下面任一地址并点“安装”：
 - HTTPS（首选）：`https://github.com/dikt-dev/dsh-opendesign-netfix`
 - SSH（HTTPS 超时或失败时）：`git+ssh://git@github.com/dikt-dev/dsh-opendesign-netfix.git`
-- 固定版本：`https://github.com/dikt-dev/dsh-opendesign-netfix#v1.2.1`
+- 固定版本：`https://github.com/dikt-dev/dsh-opendesign-netfix#v1.3.0`
 - 兼容 DeepSeek Harness `0.3.0-rc.4` 及以上同系列（`engines.dsh: ^0.3.0-rc.4`）。
 
 安装/更新后刷新 DSH 页面以加载新的 Client 模块。若安装报网络错误可重试或改用 SSH 地址；也可以下载本仓库或 Release 的 tgz 后在添加插件对话框里选择。
@@ -17,12 +17,14 @@
 ## 节点选择页面（设置 → OpenDesign 网络）
 - 入口：DSH **Settings（设置）→ OpenDesign 网络**。
 - 页面显示：当前 hosts 固定 IP、选择模式（用户首选 / 配置文件首选 / 自动最快）、上次探测时间、自动复测间隔。
-- 候选节点：该域名 DNS A 记录、配置 `preferredIp`、已保存选择、当前固定 IP 去重汇总。为兼容本机 DNS 只返回单个或零个 A 记录的环境（如部分 systemd-resolved/沙箱配置），`dns.resolve4` 不足两个时还会用系统 `dns.lookup` 重试，并补充两个已知历史 Cloudflare 边缘 IP（`104.21.45.58`、`172.67.210.105`）一起探测；使用历史候选时页面会给出说明，且历史候选同样必须探测通过才可用。每行显示 IP、可用/不可用徽标、探测耗时、HTTP 状态、不可用原因（超时/连接重置等）以及“最快 / 首选 / 当前固定”标签。
+- 候选节点：按顺序合并 ① 当前首选（页面保存或配置 `preferredIp`）、② 手动添加的候选、③ 多来源 DNS 结果：系统 `dns.resolve4`、多个公共 UDP DNS（默认 223.5.5.5 / 119.29.29.29 / 8.8.8.8 / 1.1.1.1）与多个 DoH JSON 端点（默认 dns.alidns.com / doh.pub / cloudflare-dns.com / dns.google），全部并发、各自超时 `dnsTimeoutMs`（默认 2500ms）、失败互不阻断；④ DNS 结果仍不足两个时用系统 `dns.lookup` 重试，若仍不足才补充两个已知历史 Cloudflare 边缘 IP（104.21.45.58、172.67.210.105）；候选总数上限 16。每行显示 IP、可用/不可用徽标、探测耗时、HTTP 状态、不可用原因（超时/连接重置等）、“最快 / 首选 / 当前固定 / 手动”标签；手动候选额外有「移除」按钮。所有候选（包括历史/手动）都必须通过钉 IP 的 HTTPS 探测才可用。
 - 交互：“重新探测”触发一次新的并发探测（3 秒冷却）；“刷新状态”只重新读取状态与当前 hosts 固定；点击可用节点单选即保存为首选并立即尝试写入 hosts；只有当前保存了用户选择时才显示“清除我的选择”。不可用节点禁用、不可选。
+- **手动添加**：列表下方「手动添加节点」输入公网 IPv4 后点「测试并添加」；Host 先实时 HTTPS 测试该地址，通过才持久化到 `custom-candidates.json`（最多 10 条）并重新探测；不可用/私网/回环/保留/重复/超出上限均返回明确错误且不保存。添加中的按钮禁用并显示“测试中…”。点击手动候选的「移除」会从列表删除；若它正是当前首选则同时清除选择并重新选优/回退。
+- **来源诊断**：节点区下方折叠面板「候选来源诊断」列出每个来源（本机 DNS、OS lookup、UDP DNS 地址、DoH 主机）的成功/失败、耗时、返回 IP 或错误码；摘要显示成功数/总数。CLI `probe` 与 `scripts/live-probe.mjs` 同步输出这些信息。
 - 回退：首选节点健康时优先使用（即使不是最快）；首选不可用时临时改用最快健康节点，页面显示回退提示，选择仍保留，恢复后自动切回。全部不可用或没有候选时保留现有 hosts 映射并提示。
 - 权限提示：当 DSH 进程不能写 hosts（`writable=false` 或最近一次写入失败）时，页面顶部显示提示卡，列出插件目录、`cli.js` 路径、hosts 路径与选择状态文件路径，并提供带一键复制的 `apply` / `remove` 命令（Linux 使用 `sudo`，Windows 提示在管理员终端执行）。若 hosts 已由 sudo 助手写入且与当前选择一致，提示会说明“当前固定 IP 已生效”。即使有权限，页面底部折叠区也能查看并复制这些内容。
-- 页面只通过同源路由 `/api/opendesign-netfix/status|probe|select` 与 Host 通信；不直接读写文件、不访问外部网络、不执行命令。
-- 选择保存位置：`$DSH_HOME/opendesign-netfix/selection.json`（未设置 DSH_HOME 时为 `~/.dsh/opendesign-netfix/selection.json`；Windows 为 `%DSH_HOME%\opendesign-netfix\selection.json`）。优先级：**页面选择 > 配置 `preferredIp` > 自动最快**。文件损坏/缺失时忽略并回退自动。
+- 页面只通过同源路由 `/api/opendesign-netfix/status|probe|select|candidates|candidates/remove` 与 Host 通信；不直接读写文件、不直接访问外部网络、不执行命令。
+- 选择保存位置：`$DSH_HOME/opendesign-netfix/selection.json`；手动候选保存位置：`$DSH_HOME/opendesign-netfix/custom-candidates.json`（未设置 DSH_HOME 时为 `~/.dsh/opendesign-netfix/`；Windows 为 `%DSH_HOME%\opendesign-netfix\`）。优先级：**页面选择 > 配置 `preferredIp` > 自动最快**。文件损坏/缺失时忽略并告警、回退自动。
 
 ## 工作方式
 1. 启动时（以及之后每 `refreshMinutes` 分钟或页面点击“重新探测”时）用 DNS 查询该域名的全部 A 记录，并合并配置/页面首选 IP。
@@ -55,6 +57,9 @@
 | `preferredIp` | `""` | 空或合法 IPv4。页面未保存用户选择时作为首选；不健康时回退最快节点。 |
 | `refreshMinutes` | `30` | `>= 0` 的数字；0 表示只在启动时探测。 |
 | `probeTimeoutMs` | `5000` | 1000–30000 的整数毫秒。 |
+| `dnsServers` | `["223.5.5.5", "119.29.29.29", "8.8.8.8", "1.1.1.1"]` | 公共 UDP DNS 列表；合法 IP 字符串数组；`[]` 禁用。 |
+| `dohEndpoints` | 阿里 / DNSPod / Cloudflare / Google 四个 URL | DoH JSON 端点；`https://` URL 数组；`[]` 禁用。 |
+| `dnsTimeoutMs` | `2500` | 单个 DNS/DoH 来源超时，500–10000 ms。 |
 | `dryRun` | `false` | true 时只探测和写日志，不改 hosts、不清理。 |
 | `restoreOnDisable` | `true` | 释放时移除托管块。 |
 
@@ -63,4 +68,5 @@
 - hosts 出现托管块后：Windows 用 `nslookup amr-link.open-design.ai`，Linux 用 `getent hosts amr-link.open-design.ai`，应只返回固定 IP。
 - 普通用户可运行 `node '<插件目录>/lib/cli.js' status --selection-file '<选择状态文件>'` 查看当前固定与保存的选择；`probe` 查看探测结果；也可在设置页直接查看。
 - 若设置页提示无法加载插件状态或请求失败：确认 DSH 版本为 `0.3.x`、插件已启用且页面已刷新；Host 路由不可用时核心 hosts 固定仍会工作，日志会出现降级警告。
+- 若某些 DoH/UDP 来源在所在网络不可达，属正常现象：页面「候选来源诊断」会标注失败原因，其余来源与系统 DNS 继续工作；可在配置中调整或清空 `dnsServers` / `dohEndpoints`。
 - 若需要临时排查，可把 `dryRun` 设为 `true` 只观察日志，或在配置中设置 `preferredIp`（页面未保存选择时生效）。

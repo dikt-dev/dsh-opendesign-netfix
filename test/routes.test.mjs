@@ -118,7 +118,7 @@ test('POST select validates the body before calling the service', async () => {
   assert.equal(calls.filter((c) => c[0] === 'select').length, 0)
 })
 
-test('registerRoutes mounts three same-origin routes through the optional connection service', async () => {
+test('registerRoutes mounts five same-origin routes through the optional connection service', async () => {
   const registered = []
   const { service, calls } = fakeService()
   const ctx = {
@@ -137,6 +137,8 @@ test('registerRoutes mounts three same-origin routes through the optional connec
     [API_PREFIX + '/status', ['GET']],
     [API_PREFIX + '/probe', ['POST']],
     [API_PREFIX + '/select', ['POST']],
+    [API_PREFIX + '/candidates', ['POST']],
+    [API_PREFIX + '/candidates/remove', ['POST']],
   ])
   assert.equal(registered.every((r) => r.requestBody === 'buffered' && typeof r.fetch === 'function'), true)
   assert.deepEqual(calls.filter((c) => c[0] === 'uiAvailable'), [['uiAvailable', true]])

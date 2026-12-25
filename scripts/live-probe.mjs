@@ -9,9 +9,19 @@ import {
 
 const host = DEFAULT_HOST
 const timeoutMs = Number(process.argv[2]) || 8000
-const { candidates, dnsError } = await resolveCandidates(host)
-console.log('host=' + host + ' dnsError=' + (dnsError || 'none'))
+const { candidates, dnsError, sources, candidateSources, usedKnownFallback } = await resolveCandidates(host)
+console.log('host=' + host + ' dnsError=' + (dnsError || 'none') + ' usedKnownFallback=' + usedKnownFallback)
+if (Array.isArray(sources) && sources.length) {
+  console.log('discovery sources:')
+  for (const source of sources) {
+    const detail = source.ok ? 'ok ' + (source.ips || []).join(', ') : 'failed ' + (source.error || 'ERROR')
+    console.log('  [' + source.kind + '] ' + source.name + ': ' + detail + ' (' + source.ms + 'ms)')
+  }
+}
 console.log('candidates=' + candidates.join(', '))
+for (const ip of candidates) {
+  console.log('  sources(' + ip + ')=' + ((candidateSources && candidateSources[ip]) || []).join(', '))
+}
 const results = await Promise.all(candidates.map((ip) => probeIp({
   host,
   ip,
