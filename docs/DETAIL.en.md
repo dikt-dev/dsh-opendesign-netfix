@@ -5,9 +5,10 @@ A Host-only DeepSeek Harness plugin for Windows that keeps `amr-link.open-design
 ## Install from GitHub
 In DSH open **Plugins → Add plugin** and enter either address below, then click Install:
 - HTTPS (preferred): `https://github.com/dikt-dev/dsh-opendesign-netfix`
-- SSH (fallback when HTTPS stalls): `git@github.com:dikt-dev/dsh-opendesign-netfix.git`
+- SSH (fallback when HTTPS stalls): `git+ssh://git@github.com/dikt-dev/dsh-opendesign-netfix.git`
+- Pin a release (example): `https://github.com/dikt-dev/dsh-opendesign-netfix#v1.0.0`
 
-The install-source mirror selector only applies to npm package names; a GitHub address is fetched directly from GitHub. Retry on network errors, or use the SSH address after adding the computer's SSH public key to GitHub. You can also download this repository and select the local plugin directory in the same dialog.
+The install-source mirror selector only applies to npm package names; a GitHub address is fetched directly from GitHub. Retry on network errors, or use the SSH address (the `git+ssh://` prefix is required; pnpm rejects the scp-style `git@github.com:...` form) after adding the computer's SSH public key to GitHub. The shorthand `github:dikt-dev/dsh-opendesign-netfix` also works. You can also download this repository and select the local plugin directory in the same dialog.
 
 ## What it does
 - On startup and every `refreshMinutes`, resolves the domain's A records (plus optional `preferredIp`).

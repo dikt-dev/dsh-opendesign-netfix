@@ -7,10 +7,11 @@ DeepSeek Harness (DSH) Host 插件：自动探测 `amr-link.open-design.ai` 的 
 在 DSH 打开 **Plugins → Add plugin**，输入下面任一地址后点“安装”：
 
 - HTTPS（首选）：`https://github.com/dikt-dev/dsh-opendesign-netfix`
-- SSH（HTTPS 超时或失败时使用）：`git@github.com:dikt-dev/dsh-opendesign-netfix.git`
+- SSH（HTTPS 超时或失败时使用）：`git+ssh://git@github.com/dikt-dev/dsh-opendesign-netfix.git`
+- 固定到某个版本（示例）：`https://github.com/dikt-dev/dsh-opendesign-netfix#v1.0.0`
 
 说明：
-- “安装源”下拉框（如“中国大陆镜像源”）只作用于 npm 包名；GitHub 地址直接走 GitHub 下载。若安装报网络错误或超时，可重试，或改用 SSH 地址（需先把该电脑的 SSH 公钥添加到 GitHub 账号）。
+- “安装源”下拉框（如“中国大陆镜像源”）只作用于 npm 包名；GitHub 地址直接走 GitHub 下载。若安装报网络错误或超时，可重试，或改用 SSH 地址（必须以 `git+ssh://` 开头；pnpm 不接受 `git@github.com:...` 的 scp 简写，且需先把该电脑的 SSH 公钥添加到 GitHub 账号）。也可以使用 GitHub 简写 `github:dikt-dev/dsh-opendesign-netfix`。
 - 也可以下载本仓库后在 **Plugins → Add plugin** 选择本地插件目录，或把本地目录复制到另一台电脑再选择它。
 
 ## 安装前提
