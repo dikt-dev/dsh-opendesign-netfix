@@ -9,7 +9,8 @@
 在 DSH 的 **Plugins → Add plugin** 输入下面任一地址并点“安装”：
 - HTTPS（首选）：`https://github.com/dikt-dev/dsh-opendesign-netfix`
 - SSH（HTTPS 超时或失败时）：`git+ssh://git@github.com/dikt-dev/dsh-opendesign-netfix.git`
-- 固定版本：`https://github.com/dikt-dev/dsh-opendesign-netfix#v1.1.0`
+- 固定版本：`https://github.com/dikt-dev/dsh-opendesign-netfix#v1.1.1`
+- 兼容 DeepSeek Harness `0.3.0-rc.4` 及以上同系列（`engines.dsh: ^0.3.0-rc.4`）。
 
 “安装源”下拉框只影响 npm 包名，GitHub 地址直接走 GitHub 下载。若安装报网络错误或超时，可重试或改用 SSH 地址（必须以 `git+ssh://` 开头；pnpm 不接受 `git@github.com:...` 的 scp 简写，且需先把该电脑的 SSH 公钥添加到 GitHub 账号）。GitHub 简写 `github:dikt-dev/dsh-opendesign-netfix` 也已验证可用。也可以下载本仓库后在添加插件对话框里选择本地插件目录。
 

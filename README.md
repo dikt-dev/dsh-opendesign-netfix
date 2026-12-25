@@ -10,14 +10,14 @@ DeepSeek Harness (DSH) Host 插件：自动探测 `amr-link.open-design.ai` 的 
 
 - HTTPS（首选）：`https://github.com/dikt-dev/dsh-opendesign-netfix`
 - SSH（HTTPS 超时或失败时使用）：`git+ssh://git@github.com/dikt-dev/dsh-opendesign-netfix.git`
-- 固定到 v1.1.0：`https://github.com/dikt-dev/dsh-opendesign-netfix#v1.1.0`
+- 固定到 v1.1.1：`https://github.com/dikt-dev/dsh-opendesign-netfix#v1.1.1`
 
 说明：
 - “安装源”下拉框（如“中国大陆镜像源”）只作用于 npm 包名；GitHub 地址直接走 GitHub 下载。若安装报网络错误或超时，可重试，或改用 SSH 地址（必须以 `git+ssh://` 开头；pnpm 不接受 `git@github.com:...` 的 scp 简写，且需先把该电脑的 SSH 公钥添加到 GitHub 账号）。也可以使用 GitHub 简写 `github:dikt-dev/dsh-opendesign-netfix`。
 - 也可以下载本仓库（或 Releases 里的 tgz 解压后的目录）后在 **Plugins → Add plugin** 选择本地插件目录。
 
 ## 安装前提
-- **Windows 10/11** 或 **Linux**；DeepSeek Harness `0.3.0-rc.5`（`engines.dsh: ^0.3.0-rc.5`；其它 0.3.x 版本若被拒绝，请按实际版本调整）。
+- **Windows 10/11** 或 **Linux**；DeepSeek Harness `0.3.0-rc.4` 及以上同系列（`engines.dsh: ^0.3.0-rc.4`，覆盖 `0.3.0-rc.4`、`0.3.0-rc.5`、`0.3.0` 与 0.3.x；其它大版本若被拒绝，请按实际版本调整）。
 - 写入系统 hosts 需要权限：Windows 上需以管理员身份运行 DSH；Linux 上需能写入 `/etc/hosts`（root 或等效权限）。无权限时插件只告警不崩溃，并给出可执行的手动/提权命令。
 - 插件是 Host-only，纯 JavaScript、无第三方依赖、无需构建。
 

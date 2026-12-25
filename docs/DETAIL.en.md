@@ -8,7 +8,8 @@ A DeepSeek Harness (DSH) Host plugin that keeps `amr-link.open-design.ai` on a h
 In DSH open **Plugins → Add plugin** and enter either address below, then click Install:
 - HTTPS (preferred): `https://github.com/dikt-dev/dsh-opendesign-netfix`
 - SSH (fallback when HTTPS stalls): `git+ssh://git@github.com/dikt-dev/dsh-opendesign-netfix.git`
-- Pin a release: `https://github.com/dikt-dev/dsh-opendesign-netfix#v1.1.0`
+- Pin a release: `https://github.com/dikt-dev/dsh-opendesign-netfix#v1.1.1`
+- Compatible with DeepSeek Harness `0.3.0-rc.4` and later 0.3.x releases (`engines.dsh: ^0.3.0-rc.4`).
 
 The install-source mirror selector only applies to npm package names; a GitHub address is fetched directly from GitHub. Retry on network errors, or use the SSH address (the `git+ssh://` prefix is required; pnpm rejects the scp-style `git@github.com:...` form) after adding the computer's SSH public key to GitHub. The shorthand `github:dikt-dev/dsh-opendesign-netfix` also works. You can also download this repository and select the local plugin directory in the same dialog.
 
